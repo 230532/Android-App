@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2E7D32; --orange: #FF9900; --text-dark: #0F1111; }
+        body { background: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; font-family: 'Inter', sans-serif; margin: 0; }
+        .device { width: 410px; height: 903px; background: white; border-radius: 45px; overflow: hidden; display: flex; flex-direction: column; }
+        .header { padding: 30px 20px 20px; text-align: center; color: var(--text-dark); position: relative; }
+        .scroll-area { flex: 1; overflow-y: auto; padding: 0 30px 40px; }
+        .photo-upload { position: relative; width: 100px; height: 100px; margin: 0 auto 20px; }
+        .photo-preview { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary); background: #eee; }
+        input, select, textarea { width: 100%; padding: 14px; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 10px; background: #fafafa; color: var(--text-dark); box-sizing: border-box; font-family: 'Inter'; }
+        .btn { width: 100%; padding: 16px; background: var(--primary); color: white; border: none; border-radius: 10px; font-weight: 700; font-size: 16px; cursor: pointer; }
+        
+        /* Animation for hiding/showing address */
+        #addrContainer { transition: all 0.3s ease; overflow: hidden; }
+    </style>
+</head>
+<body>
+    <div class="device">
+        <div class="header">
+            <span class="material-icons" style="position:absolute; left:20px; top:30px; cursor:pointer;" onclick="location.href='index.html'">arrow_back</span>
+            <h2 style="margin: 10px 0 0;">Create Account</h2>
+        </div>
+        
+        <div class="scroll-area">
+            <div class="photo-upload">
+                <img id="preview" class="photo-preview" src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png">
+                <label for="photo" class="material-icons" style="position:absolute; bottom:0; right:0; background:#FF9900; padding:5px; border-radius:50%; cursor:pointer;">photo_camera</label>
+                <input type="file" id="photo" style="display:none" accept="image/*" onchange="loadImg()">
+            </div>
+
+            <form onsubmit="event.preventDefault(); register();">
+                <label style="font-weight:700; display:block; margin-bottom:5px; font-size:14px;">I am a:</label>
+                <select id="role" onchange="toggleAddress()">
+                    <option value="user">Farmer (Student/User)</option>
+                    <option value="admin">Administrator</option>
+                </select>
+
+                <input type="text" id="name" placeholder="Full Name" required>
+                <input type="email" id="email" placeholder="Email Address" required>
+                <input type="tel" id="phone" placeholder="Phone Number" required>
+                
+                <div id="addrContainer">
+                    <textarea id="address" placeholder="Delivery Address" rows="3" required></textarea>
+                </div>
+
+                <input type="password" id="pass" placeholder="Create Password" required>
+
+                <button type="submit" class="btn" id="regBtn">Create Account</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let imgData = "https://cdn-icons-png.flaticon.com/512/3135/3135715.png";
+        
+        // 1. Toggle Address Field Logic
+        function toggleAddress() {
+            const role = document.getElementById('role').value;
+            const container = document.getElementById('addrContainer');
+            const field = document.getElementById('address');
+
+            if (role === 'admin') {
+                container.style.display = 'none'; // Hide
+                field.required = false;           // Make not mandatory
+                field.value = "Admin Headquarters"; // Default value for admin
+            } else {
+                container.style.display = 'block'; // Show
+                field.required = true;             // Make mandatory
+                if(field.value === "Admin Headquarters") field.value = ""; // Clear if switching back
+            }
+        }
+
+        function loadImg() {
+            const f = document.getElementById('photo').files[0];
+            if(f) {
+                const r = new FileReader();
+                r.onload = e => { imgData = e.target.result; document.getElementById('preview').src = imgData; };
+                r.readAsDataURL(f);
+            }
+        }
+
+        function register() {
+            const role = document.getElementById('role').value;
+            const email = document.getElementById('email').value.trim().toLowerCase();
+            const name = document.getElementById('name').value;
+            const pass = document.getElementById('pass').value;
+            const phone = document.getElementById('phone').value;
+            // Get address, or use "N/A" if it's an admin and hidden
+            const address = document.getElementById('address').value || "N/A"; 
+
+            // --- STRICT EMAIL VALIDATION FOR FARMER ---
+            if (role === 'user') {
+                const farmerPattern = /^\d+\.it@rmkec\.ac\.in$/;
+                if (!farmerPattern.test(email)) {
+                    alert("INVALID FARMER EMAIL!\n\nFormat must be: [Number].it@rmkec.ac.in\nExample: 230532.it@rmkec.ac.in");
+                    return;
+                }
+            }
+
+            // --- STANDARD CHECKS ---
+            if(!name || !email || !pass || !phone) return alert("Please fill in all fields");
+
+            let users = JSON.parse(localStorage.getItem('gr_users')) || [];
+            if(users.find(u => u.email === email)) {
+                alert("This email is already registered.");
+                return;
+            }
+
+            // --- SAVE USER ---
+            const btn = document.getElementById('regBtn');
+            btn.innerText = "Creating...";
+            
+            const user = {
+                id: Date.now(),
+                role: role,
+                name: name,
+                email: email,
+                phone: phone,
+                address: address, // Will be "Admin Headquarters" or user input
+                pass: pass,
+                photo: imgData
+            };
+            
+            users.push(user);
+            localStorage.setItem('gr_users', JSON.stringify(users));
+            
+            alert('Account Created Successfully!');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

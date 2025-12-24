@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><title>Orders</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>body{background:#222;display:flex;justify-content:center;margin:0;font-family:sans-serif;}.app{width:410px;height:903px;background:#f4f4f4;border-radius:45px;overflow:hidden;display:flex;flex-direction:column;}.nav{background:white;padding:15px;display:flex;justify-content:space-around;border-top:1px solid #ddd;}</style>
+</head>
+<body>
+    <div class="app">
+        <div style="padding:40px 20px 20px;background:#2E7D32;color:white;"><h3>Manage Orders</h3></div>
+        <div id="list" style="flex:1;overflow-y:auto;padding:10px;"></div>
+        <div class="nav">
+            <span style="color:#ccc" class="material-icons" onclick="location.href='admin_dashboard.html'">dashboard</span>
+            <span style="color:#2E7D32" class="material-icons">list_alt</span>
+            <span style="color:#ccc" class="material-icons" onclick="location.href='admin_add_item.html'">add_box</span>
+        </div>
+    </div>
+    <script>
+        const list=JSON.parse(localStorage.getItem('gr_orders'))||[];
+        document.getElementById('list').innerHTML=list.map((o,i)=>`<div style="background:white;padding:15px;margin-bottom:10px;border-radius:8px;"><b>${o.custName}</b><br>Total: ₹${o.total} <br>Status: <b>${o.status}</b> <button onclick="upd(${i})" style="float:right;">Delivered</button></div>`).join('');
+        function upd(i){list[i].status="Delivered"; localStorage.setItem('gr_orders',JSON.stringify(list)); location.reload();}
+    </script>
+</body>
+</html>

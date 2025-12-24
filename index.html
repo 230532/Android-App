@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Green Roots - Login</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2E7D32; --primary-dark: #1B5E20; --orange: #FF9900; --text-dark: #0F1111; --text-light: #555555; --text-white: #FFFFFF; }
+        body { background: #1a1a1a; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; font-family: 'Inter', sans-serif; }
+        .device { width: 410px; height: 903px; background: white; border-radius: 45px; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+        .login-header { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); height: 38%; display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--text-white); border-bottom-right-radius: 40px; border-bottom-left-radius: 40px; position: relative; }
+        .logo-img { width: 120px; height: 120px; object-fit: contain; margin-bottom: 10px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2)); }
+        .form-container { padding: 40px 30px; flex: 1; }
+        .input-group { position: relative; margin-bottom: 25px; }
+        .input-group input { width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 12px; font-size: 16px; background: #fafafa; box-sizing: border-box; color: var(--text-dark); }
+        .input-group label { position: absolute; left: 15px; top: 15px; color: var(--text-light); pointer-events: none; transition: 0.3s; }
+        .input-group input:focus + label, .input-group input:valid + label { top: -10px; left: 10px; font-size: 12px; background: white; padding: 0 5px; color: var(--primary); font-weight: 600; }
+        .btn { width: 100%; padding: 18px; background: var(--orange); color: var(--text-dark); border: none; border-radius: 12px; font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+        .links { text-align: center; margin-top: 25px; }
+        .links a { display: block; margin-bottom: 15px; text-decoration: none; color: var(--primary); font-weight: 600; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <div class="device">
+        <div class="login-header">
+            <img src="logo.png" class="logo-img" alt="Green Roots" onerror="this.style.display='none'">
+            <div style="font-size: 28px; font-weight: 700;">Green Roots</div>
+            <div style="opacity: 0.9; font-size: 14px; margin-top: 5px;">Farmer's First Choice</div>
+        </div>
+
+        <div class="form-container">
+            <h2 style="color:var(--text-dark); margin-bottom:20px;">Welcome Back</h2>
+            
+            <form onsubmit="event.preventDefault(); login();">
+                <div class="input-group">
+                    <input type="email" id="email" required>
+                    <label>Email Address</label>
+                </div>
+                <div class="input-group">
+                    <input type="password" id="pass" required>
+                    <label>Password</label>
+                </div>
+                <button type="submit" class="btn">Sign In</button>
+            </form>
+
+            <div class="links">
+                <a href="forgot_password.html">Forgot Password?</a>
+                <span style="color:#999; font-size:12px;">————— OR —————</span>
+                <a href="register.html" style="margin-top: 15px; color: var(--text-dark);">Create a New Account</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function login() {
+            // 1. Get Values (Trim removes spaces, ToLower ensures format matching)
+            const email = document.getElementById('email').value.trim().toLowerCase();
+            const pass = document.getElementById('pass').value.trim();
+
+            // 2. Validate Empty
+            if (!email || !pass) {
+                alert("Please enter both Email and Password.");
+                return;
+            }
+
+            // 3. Check Database
+            const users = JSON.parse(localStorage.getItem('gr_users')) || [];
+            
+            // DEBUG: Check if database is empty
+            if(users.length === 0) {
+                alert("Error: No accounts found!\nYou must click 'Create a New Account' first.");
+                return;
+            }
+
+            // 4. Find User
+            const user = users.find(u => u.email === email && u.pass === pass);
+
+            if (user) {
+                // SUCCESS
+                localStorage.setItem('gr_current_user', JSON.stringify(user));
+                
+                const btn = document.querySelector('.btn');
+                btn.innerHTML = "Success! Redirecting...";
+                btn.style.background = "#4CAF50"; // Green
+
+                setTimeout(() => {
+                    if (user.role === 'admin') {
+                        window.location.href = 'admin_dashboard.html';
+                    } else {
+                        window.location.href = 'user_home.html';
+                    }
+                }, 800);
+            } else {
+                // ERROR DIAGNOSIS
+                // Check if email exists but password is wrong
+                const emailExists = users.find(u => u.email === email);
+                if (emailExists) {
+                    alert("Incorrect Password for: " + email);
+                } else {
+                    alert("Email not registered.\nPlease check spelling or Create an Account.\n\n(Remember: Farmer emails must end in .it@rmkec.ac.in)");
+                }
+            }
+        }
+    </script>
+</body>
+</html>

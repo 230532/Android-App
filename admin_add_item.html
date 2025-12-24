@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Item</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #2E7D32; --dark: #0F1111; }
+        body { background: #1a1a1a; display: flex; justify-content: center; margin: 0; font-family: 'Inter', sans-serif; }
+        .device { width: 410px; height: 903px; background: white; border-radius: 45px; overflow: hidden; display: flex; flex-direction: column; }
+        .header { background: var(--primary); color: white; padding: 40px 20px 20px; text-align: center; }
+        .form-area { padding: 30px; flex: 1; overflow-y: auto; }
+        input, select, textarea { width: 100%; padding: 15px; border: 1px solid #ccc; background: #f9f9f9; border-radius: 10px; margin-bottom: 15px; box-sizing: border-box; color: var(--dark); font-family: 'Inter'; font-size: 14px; }
+        .file-upload { border: 2px dashed #2E7D32; padding: 30px; text-align: center; border-radius: 10px; cursor: pointer; margin-bottom: 20px; background: #e8f5e9; display: block; }
+        #prev { width: 100%; height: 150px; display: none; margin-top: 10px; object-fit: contain; background: white; border: 1px solid #ddd; border-radius: 8px; }
+        .btn { width: 100%; background: var(--primary); color: white; padding: 18px; border: none; border-radius: 10px; font-weight: 700; font-size: 16px; cursor: pointer; }
+        .tab-bar { background: white; padding: 10px 0 20px; display: flex; justify-content: space-around; border-top: 1px solid #eee; }
+        .tab { display: flex; flex-direction: column; align-items: center; color: #999; font-size: 10px; cursor: pointer; font-weight: 500; }
+    </style>
+</head>
+<body>
+    <div class="device">
+        <div class="header"><h3>Add New Product</h3></div>
+        
+        <div class="form-area">
+            <label class="file-upload">
+                <span class="material-icons" style="font-size:40px; color:#2E7D32">add_a_photo</span><br>
+                <span style="font-size:14px; color:#2E7D32; font-weight:600;">Tap to Add Photo</span>
+                <input type="file" id="pImg" style="display:none" accept="image/*" onchange="previewImg()">
+                <img id="prev">
+            </label>
+
+            <label style="font-size:12px; font-weight:bold; color:#666;">Product Name</label>
+            <input type="text" id="pName" placeholder="e.g. Organic Urea">
+            
+            <label style="font-size:12px; font-weight:bold; color:#666;">Category</label>
+            <select id="pCat">
+                <option value="Liquid">Liquid</option>
+                <option value="Fertilizer">Fertilizer</option>
+                <option value="Tools">Tools</option>
+            </select>
+            
+            <label style="font-size:12px; font-weight:bold; color:#666;">Price (₹)</label>
+            <input type="number" id="pPrice" placeholder="e.g. 450">
+            
+            <label style="font-size:12px; font-weight:bold; color:#666;">Short Description</label>
+            <textarea id="pDesc" rows="3" placeholder="e.g. High nitrogen content for faster growth"></textarea>
+
+            <button class="btn" id="addBtn" onclick="addItem()">Save Product</button>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab" onclick="location.href='admin_dashboard.html'"><span class="material-icons">dashboard</span>Dashboard</div>
+            <div class="tab" onclick="location.href='admin_orders.html'"><span class="material-icons">list_alt</span>Orders</div>
+            <div class="tab" style="color:#2E7D32"><span class="material-icons">add_box</span>Add Item</div>
+        </div>
+    </div>
+
+    <script>
+        let imgData = ""; 
+        function previewImg() {
+            const f = document.getElementById('pImg').files[0];
+            if(f) {
+                const r = new FileReader();
+                r.onload = function(e) {
+                    imgData = e.target.result;
+                    const i = document.getElementById('prev');
+                    i.src = imgData;
+                    i.style.display = 'block';
+                }
+                r.readAsDataURL(f);
+            }
+        }
+
+        function addItem() {
+            const btn = document.getElementById('addBtn');
+            const n = document.getElementById('pName').value;
+            const p = document.getElementById('pPrice').value;
+
+            if(!n || !p) return alert("Please Enter Product Name and Price");
+
+            const prod = {
+                id: Date.now(),
+                name: n,
+                cat: document.getElementById('pCat').value,
+                price: Number(p),
+                desc: document.getElementById('pDesc').value || "Premium Quality Product",
+                img: imgData || "https://via.placeholder.com/200?text=No+Photo", 
+                rating: 4.5
+            };
+
+            const list = JSON.parse(localStorage.getItem('gr_products')) || [];
+            list.push(prod);
+            localStorage.setItem('gr_products', JSON.stringify(list));
+
+            btn.innerText = "✓ Product Saved!";
+            btn.style.background = "#4CAF50";
+            
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

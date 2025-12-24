@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cart</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #1a1a1a; display: flex; justify-content: center; margin: 0; font-family: 'Inter', sans-serif; }
+        .device { width: 410px; height: 903px; background: #eaeded; border-radius: 45px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+        .header { background: #2E7D32; color: white; padding: 40px 20px 20px; display: flex; align-items: center; gap: 10px; }
+        .cart-list { flex: 1; overflow-y: auto; padding: 15px; }
+        .cart-item { background: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; display: flex; gap: 15px; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+        .ci-img { width: 80px; height: 80px; object-fit: contain; }
+        .subtotal-area { background: white; padding: 20px; border-top: 1px solid #ddd; padding-bottom: 80px; }
+        .buy-btn { width: 100%; background: #FFD814; border: 1px solid #FCD200; padding: 15px; border-radius: 8px; font-weight: 600; font-size: 16px; cursor: pointer; color:#111; }
+        .nav-bar { background: white; border-top: 1px solid #ddd; height: 70px; display: flex; justify-content: space-around; align-items: center; position: absolute; bottom: 0; width: 100%; }
+    </style>
+</head>
+<body>
+    <div class="device">
+        <div class="header">
+            <span class="material-icons" onclick="location.href='user_home.html'" style="cursor:pointer">arrow_back</span>
+            <h2 style="margin:0">Cart</h2>
+        </div>
+        
+        <div class="cart-list" id="list"></div>
+        
+        <div class="subtotal-area">
+            <h3 id="subText" style="margin:0 0 10px 0; color:#0F1111;">Subtotal: ₹0</h3>
+            <button class="buy-btn" onclick="chk()">Proceed to Checkout</button>
+        </div>
+        
+        <div class="nav-bar">
+            <div onclick="location.href='user_home.html'"><span class="material-icons" style="color:#aaa">home</span></div>
+            <div onclick="location.href='user_cart.html'"><span class="material-icons" style="color:#2E7D32">shopping_cart</span></div>
+            <div onclick="location.href='user_profile.html'"><span class="material-icons" style="color:#aaa">person</span></div>
+        </div>
+    </div>
+    <script>
+        const cart = JSON.parse(localStorage.getItem('gr_cart')) || [];
+        let total = 0;
+        const list = document.getElementById('list');
+        
+        if(cart.length === 0) {
+            list.innerHTML = "<div style='text-align:center; margin-top:50px; color:#666'>Your Cart is Empty</div>";
+        } else {
+            list.innerHTML = cart.map((i, idx) => {
+                total += i.price;
+                return `
+                <div class="cart-item">
+                    <img src="${i.img}" class="ci-img">
+                    <div style="flex:1">
+                        <div style="font-weight:600; margin-bottom:5px; font-size:14px;">${i.name}</div>
+                        <div style="font-weight:700; font-size:18px;">₹${i.price}</div>
+                        <div style="color:#007600; font-size:12px; margin-bottom:5px;">In Stock</div>
+                        <span style="color:#B12704; font-size:12px; cursor:pointer;" onclick="removeItem(${idx})">Delete</span>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        
+        document.getElementById('subText').innerText = `Subtotal (${cart.length} items): ₹${total}`;
+        
+        function removeItem(i) {
+            cart.splice(i, 1);
+            localStorage.setItem('gr_cart', JSON.stringify(cart));
+            location.reload();
+        }
+        
+        function chk() {
+            if(cart.length > 0) location.href = 'user_checkout.html';
+            else alert("Your cart is empty");
+        }
+    </script>
+</body>
+</html>

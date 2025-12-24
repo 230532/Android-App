@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Track Order</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <style>
+        body { background: #1a1a1a; display: flex; justify-content: center; margin: 0; font-family: 'Inter', sans-serif; }
+        .device { width: 410px; height: 903px; background: white; border-radius: 45px; overflow: hidden; display: flex; flex-direction: column; }
+        .header { background: #2E7D32; color: white; padding: 40px 20px 20px; display: flex; align-items: center; gap: 10px; }
+        
+        .map-wrapper { height: 400px; width: 100%; position: relative; z-index: 1; }
+        #map { height: 100%; width: 100%; }
+
+        .timeline { padding: 30px; flex: 1; overflow-y: auto; background: white; }
+        
+        /* TIMELINE STYLES */
+        .step { display: flex; min-height: 80px; }
+        .step-graphic { display: flex; flex-direction: column; align-items: center; margin-right: 15px; width: 20px; }
+        .dot { width: 16px; height: 16px; border-radius: 50%; background: #ddd; border: 3px solid white; box-shadow: 0 0 0 2px #ddd; z-index: 2; flex-shrink: 0; }
+        .line { width: 3px; background: #ddd; flex-grow: 1; margin-top: -2px; margin-bottom: -2px; }
+        .step:last-child .line { display: none; }
+        .step.done .dot { background: #2E7D32; box-shadow: 0 0 0 2px #2E7D32; }
+        .step.done .line { background: #2E7D32; }
+        .step-content h4 { margin: 0 0 5px 0; font-size: 16px; color: #333; }
+        .step-content p { margin: 0; font-size: 13px; color: #666; }
+
+        /* TRUCK ICON STYLING */
+        /* This inner div rotates */
+        .truck-inner {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s linear; /* Smooth rotation */
+        }
+        
+        .truck-img {
+            color: #E67E22;
+            font-size: 34px !important;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.4));
+            /* The icon faces Right by default. */
+        }
+    </style>
+</head>
+<body>
+    <div class="device">
+        <div class="header">
+            <span class="material-icons" onclick="location.href='user_order.html'" style="cursor:pointer">arrow_back</span>
+            <h2>Live Tracking</h2>
+        </div>
+        
+        <div class="map-wrapper">
+            <div id="map"></div>
+        </div>
+
+        <div class="timeline">
+            <h3 id="oId" style="margin-bottom:30px; color:#333;">Order #...</h3>
+            <div class="step done"><div class="step-graphic"><div class="dot"></div><div class="line"></div></div><div class="step-content"><h4>Order Placed</h4><p>Received.</p></div></div>
+            <div class="step done"><div class="step-graphic"><div class="dot"></div><div class="line"></div></div><div class="step-content"><h4>Shipped</h4><p>Left facility.</p></div></div>
+            <div class="step done"><div class="step-graphic"><div class="dot"></div><div class="line"></div></div><div class="step-content"><h4>On the Way</h4><p>Madhavaram Red Hills Rd.</p></div></div>
+            <div class="step"><div class="step-graphic"><div class="dot"></div><div class="line"></div></div><div class="step-content"><h4>Arriving</h4><p>RC Queens Park.</p></div></div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        const id = localStorage.getItem('gr_track_id');
+        document.getElementById('oId').innerText = id ? "Order #" + id : "Tracking Details";
+
+        // 1. MAP INIT
+        const map = L.map('map', { zoomControl: false }).setView([13.155, 80.224], 16);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: ''
+        }).addTo(map);
+
+        // 2. PATH DATA (Madhavaram Red Hills Rd -> RC Queens Park)
+        const path = [
+            [13.1570, 80.2225], // Start North
+            [13.1550, 80.2250],
+            [13.1530, 80.2270],
+            [13.1510, 80.2285],
+            [13.1490, 80.2300], // Main Road
+            [13.1470, 80.2312],
+            [13.1455, 80.2320], // Turn Point
+            [13.1448, 80.2315], // Entering Street
+            [13.1445, 80.2310]  // RC Queens Park
+        ];
+
+        // Draw Blue Line
+        L.polyline(path, {color: '#4285F4', weight: 7, opacity: 0.8}).addTo(map);
+
+        // 3. ICONS
+        const truckIcon = L.divIcon({
+            className: 'custom-div-icon',
+            html: `<div id="truckBox" class="truck-inner"><span class="material-icons truck-img">local_shipping</span></div>`,
+            iconSize: [40, 40],
+            iconAnchor: [20, 20]
+        });
+
+        const houseIcon = L.divIcon({
+            html: `<span class="material-icons" style="color:#D32F2F; font-size:36px;">location_on</span>`,
+            iconSize: [36, 36],
+            iconAnchor: [18, 36]
+        });
+
+        // Add Markers
+        L.marker(path[path.length-1], {icon: houseIcon}).addTo(map).bindPopup("Home").openPopup();
+        const truckMarker = L.marker(path[0], {icon: truckIcon}).addTo(map);
+
+        // 4. ANIMATION LOGIC (Robust)
+        let step = 0;       // Current path segment index
+        let progress = 0;   // 0.0 to 1.0 along that segment
+        const speed = 0.008; // Adjustment for speed
+
+        function move() {
+            // Check bounds
+            if (step >= path.length - 1) {
+                // Restart Loop
+                step = 0;
+                progress = 0;
+            }
+
+            const startPt = path[step];
+            const endPt = path[step + 1];
+
+            // Linear Interpolation
+            const lat = startPt[0] + (endPt[0] - startPt[0]) * progress;
+            const lng = startPt[1] + (endPt[1] - startPt[1]) * progress;
+
+            // Move Marker
+            truckMarker.setLatLng([lat, lng]);
+
+            // Camera Follow (Google Maps Style)
+            map.panTo([lat, lng], {animate: false}); 
+
+            // Calculate Rotation
+            const dLat = endPt[0] - startPt[0];
+            const dLng = endPt[1] - startPt[1];
+            // Angle in degrees
+            const angle = Math.atan2(dLat, dLng) * (180 / Math.PI);
+            
+            // Apply rotation to the inner div
+            const el = document.getElementById('truckBox');
+            if(el) {
+                // Leaflet coords vs CSS coords adjustment may be needed depending on initial icon orientation
+                // local_shipping faces Right (0deg). Math 0deg is Right. Matches.
+                el.style.transform = `rotate(${angle}deg)`;
+            }
+
+            // Increment Progress
+            progress += speed;
+            if (progress >= 1) {
+                progress = 0;
+                step++;
+            }
+
+            requestAnimationFrame(move);
+        }
+
+        // Start after map tiles load
+        setTimeout(move, 1000);
+
+    </script>
+</body>
+</html>

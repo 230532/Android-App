@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Notifications</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #1a1a1a; display: flex; justify-content: center; margin: 0; font-family: 'Inter', sans-serif; }
+        .device { width: 410px; height: 903px; background: white; border-radius: 45px; overflow: hidden; display: flex; flex-direction: column; }
+        .header { background: #2E7D32; color: white; padding: 40px 20px 20px; display: flex; align-items: center; gap: 10px; }
+        .note { padding: 20px; border-bottom: 1px solid #eee; display: flex; gap: 15px; }
+        .icon-box { width: 40px; height: 40px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #2E7D32; flex-shrink: 0; }
+    </style>
+</head>
+<body>
+    <div class="device">
+        <div class="header">
+            <span class="material-icons" onclick="location.href='user_profile.html'" style="cursor:pointer">arrow_back</span>
+            <h2>Notifications</h2>
+        </div>
+        
+        <div style="overflow-y:auto; flex:1;">
+            <div class="note">
+                <div class="icon-box"><span class="material-icons">local_offer</span></div>
+                <div><h4 style="margin:0">Welcome to Green Roots!</h4><p style="margin:5px 0 0; color:#666; font-size:13px">Start shopping for the best farming tools.</p></div>
+            </div>
+            <div class="note">
+                <div class="icon-box"><span class="material-icons">info</span></div>
+                <div><h4 style="margin:0">Profile Updated</h4><p style="margin:5px 0 0; color:#666; font-size:13px">Your account details are secure.</p></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

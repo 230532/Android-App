@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html>
+<body>
+    <button onclick="resetApp()" style="padding:20px; font-size:20px;">RESET APP DATA</button>
+    <script>
+        function resetApp() {
+            localStorage.clear();
+            alert("App Reset! Opening Login...");
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
